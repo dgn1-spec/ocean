@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모여봐요 우정의 숲 🌲</title>
+    <!-- Pretendard 폰트 및 FontAwesome 아이콘 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2D6A4F;
+            --primary-hover: #1B4332;
+            --primary-light: #E8F5E9;
+            --accent: #52B788;
+            --tag-bg: #D8F3DC;
+            --bg-forest: #E9F5EC;
+            --surface: #FFFFFF;
+            --text-main: #1B263B;
+            --text-sub: #6C757D;
+            --border: #E0E6ED;
+            --danger: #E63946;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-forest);
+            background-image: radial-gradient(#b7e4c7 1.5px, transparent 1.5px), radial-gradient(#b7e4c7 1.5px, #e9f5ec 1.5px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface);
+            min-height: 100vh;
+            box-shadow: 0 12px 40px rgba(27, 67, 50, 0.12);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            padding: 24px 20px 16px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--surface);
+            position: sticky;
+            top: 73px;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            background: none;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .content {
+            padding: 20px;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 카테고리 필터 바 */
+        .filter-scroll-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            white-space: nowrap;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .filter-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            padding: 6px 14px;
+            border-radius: 16px;
+            background: #F0F4F1;
+            border: 1px solid var(--border);
+            color: var(--text-sub);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* 고민 작성 폼 */
+        .write-card {
+            background: #F8FAF9;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1.5px solid var(--border);
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .category-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .category-chip {
+            font-size: 0.85rem;
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .category-chip input {
+            display: none;
+        }
+
+        .category-chip.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .custom-category-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            outline: none;
+            display: none;
+            background: #FFFFFF;
+        }
+
+        .input-title {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            outline: none;
+            background: #FFFFFF;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .input-title:focus {
+            border-color: var(--accent);
+        }
+
+        .write-card textarea {
+            width: 100%;
+            height: 120px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            background: #FFFFFF;
+            resize: none;
+            font-size: 0.95rem;
+            outline: none;
+            color: var(--text-main);
+            transition: border-color 0.2s;
+        }
+
+        .write-card textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: background 0.2s;
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.2);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* 고민 카드 피드 */
+        .post-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .post-author-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-emoji {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .author-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .post-date {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .post-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--tag-bg);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .btn-delete:hover {
+            color: var(--danger);
+        }
+
+        .post-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 10px;
+            margin-bottom: 6px;
+        }
+
+        .post-body {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 14px;
+            white-space: pre-line;
+        }
+
+        /* 나뭇잎 (하트/응원) 버튼 디자인 */
+        .post-action-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .btn-leaf {
+            background: #F0F7F2;
+            border: 1px solid #B7E4C7;
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .btn-leaf:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-leaf.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(45, 106, 79, 0.25);
+        }
+
+        .btn-comment-leaf {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-sub);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-comment-leaf:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-comment-leaf.active {
+            background: var(--tag-bg);
+            color: var(--primary);
+            border-color: var(--primary);
+            font-weight: 700;
+        }
+
+        .comments-container {
+            border-top: 1px dashed var(--border);
+            padding-top: 16px;
+        }
+
+        .comments-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .comment-card {
+            background: #F8FAF9;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            border: 1px solid #EFEFEF;
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .student-id {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.82rem;
+        }
+
+        .comment-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-text {
+            color: var(--text-main);
+            line-height: 1.45;
+        }
+
+        /* 답글 폼 */
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #F0F7F2;
+            padding: 12px;
+            border-radius: var(--radius-md);
+        }
+
+        .comment-inputs-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .input-style {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 10px;
+            font-size: 0.85rem;
+            outline: none;
+            background: var(--surface);
+        }
+
+        .input-style:focus {
+            border-color: var(--primary);
+        }
+
+        .input-student-num { width: 35%; }
+        .input-student-name { width: 35%; }
+        .input-text { width: 100%; }
+
+        .btn-comment {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-comment:hover {
+            background: var(--primary-hover);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 0;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1><i class="fa-solid fa-tree"></i> 모여봐요 우정의 숲</h1>
+        <p>익명 아기 동물 친구들에게 고민을 털어놓으세요 🍃</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('feed')">🍃 고민 목록</button>
+        <button class="tab-btn" onclick="switchTab('write')">✏️ 고민 남기기</button>
+    </div>
+
+    <div class="content">
+        <!-- 1. 고민 목록 탭 -->
+        <div id="tab-feed" class="tab-content active">
+            <div class="filter-scroll-container" id="filterContainer">
+                <button class="filter-btn active" onclick="filterCategory('전체')">전체</button>
+                <button class="filter-btn" onclick="filterCategory('다툼')">다툼</button>
+                <button class="filter-btn" onclick="filterCategory('오해/소문')">오해/소문</button>
+                <button class="filter-btn" onclick="filterCategory('소외감/짝꿍')">소외감/짝꿍</button>
+                <button class="filter-btn" onclick="filterCategory('속마음')">속마음</button>
+                <button class="filter-btn" onclick="filterCategory('기타')">기타</button>
+            </div>
+
+            <div id="feed-list"></div>
+        </div>
+
+        <!-- 2. 고민 작성 탭 -->
+        <div id="tab-write" class="tab-content">
+            <div class="write-card">
+                <span class="form-label">고민 카테고리</span>
+                <div class="category-group" id="categoryGroup">
+                    <label class="category-chip active">
+                        <input type="radio" name="category" value="다툼" checked> # 다툼
+                    </label>
+                    <label class="category-chip">
+                        <input type="radio" name="category" value="오해/소문"> # 오해/소문
+                    </label>
+                    <label class="category-chip">
+                        <input type="radio" name="category" value="소외감/짝꿍"> # 소외감/짝꿍
+                    </label>
+                    <label class="category-chip">
+                        <input type="radio" name="category" value="속마음"> # 속마음
+                    </label>
+                    <label class="category-chip">
+                        <input type="radio" name="category" value="기타"> # 기타
+                    </label>
+                </div>
+
+                <input type="text" id="customCategoryInput" class="custom-category-input" placeholder="원하는 카테고리를 직접 입력해 주세요 (예: 공부 스트레스)">
+
+                <span class="form-label">고민 제목</span>
+                <input type="text" id="postTitle" class="input-title" placeholder="한 줄로 간단히 제목을 적어주세요 (예: 친구랑 말을 안 하게 됐어)">
+
+                <span class="form-label">고민 내용</span>
+                <textarea id="postContent" placeholder="친구와 있었던 마음속 고민을 솔직하게 털어놓으세요... 숲속 아기 동물 이름으로 익명 등록돼요!"></textarea>
+            </div>
+            <button class="btn-submit" onclick="addPost()">숲속에 고민 전달하기 🐾</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ANIMAL_CHARACTERS = [
+        { name: "아기 고양이", emoji: "🐱" },
+        { name: "아기 강아지", emoji: "🐶" },
+        { name: "아기 하마", emoji: "🦛" },
+        { name: "아기 토끼", emoji: "🐰" },
+        { name: "아기 곰", emoji: "🐻" },
+        { name: "아기 다람쥐", emoji: "🐿️" },
+        { name: "아기 병아리", emoji: "🐥" },
+        { name: "아기 펭귄", emoji: "🐧" },
+        { name: "아기 여우", emoji: "🦊" },
+        { name: "아기 사슴", emoji: "🦌" },
+        { name: "아기 햄스터", emoji: "🐹" },
+        { name: "아기 수달", emoji: "🦦" }
+    ];
+
+    let posts = JSON.parse(localStorage.getItem('forest_posts_v10')) || [
+        {
+            id: 1001,
+            category: "다툼",
+            animal: { name: "아기 고양이", emoji: "🐱" },
+            title: "친한 친구랑 소소한 걸로 다퉜는데 어떻게 화해하지?",
+            content: "요즘 제일 친한 친구랑 소소한 걸로 다투고 말을 안 하게 됐어... 내가 먼저 사과하고 싶은데 어색해서 어떻게 다가가야 할지 모르겠어 ㅠㅠ",
+            timestamp: Date.now() - 3600000,
+            leaves: 3,
+            comments: [
+                { id: 2001, studentNum: "20104", studentName: "김민준", text: "고양이야! 매점에서 친구가 좋아하는 과자나 음료수 슬쩍 사주면서 '아까는 미안했어'라고 말해보는 건 어때?", leaves: 2 }
+            ]
+        }
+    ];
+
+    let myPostIds = JSON.parse(localStorage.getItem('my_forest_post_ids')) || [];
+    let myCommentIds = JSON.parse(localStorage.getItem('my_forest_comment_ids')) || [];
+    let myLikedPostIds = JSON.parse(localStorage.getItem('my_forest_liked_post_ids')) || [];
+    let myLikedCommentIds = JSON.parse(localStorage.getItem('my_forest_liked_comment_ids')) || [];
+
+    let currentFilter = "전체";
+
+    function saveData() {
+        localStorage.setItem('forest_posts_v10', JSON.stringify(posts));
+        localStorage.setItem('my_forest_post_ids', JSON.stringify(myPostIds));
+        localStorage.setItem('my_forest_comment_ids', JSON.stringify(myCommentIds));
+        localStorage.setItem('my_forest_liked_post_ids', JSON.stringify(myLikedPostIds));
+        localStorage.setItem('my_forest_liked_comment_ids', JSON.stringify(myLikedCommentIds));
+    }
+
+    function formatTime(timestamp) {
+        if (!timestamp) return "방금 전";
+        
+        const date = new Date(timestamp);
+        const now = new Date();
+
+        const isToday = date.toDateString() === now.toDateString();
+        
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        const isYesterday = date.toDateString() === yesterday.toDateString();
+
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const timeString = `${hours}:${minutes}`;
+
+        if (isToday) {
+            return `오늘 ${timeString}`;
+        } else if (isYesterday) {
+            return `어제 ${timeString}`;
+        } else {
+            return `${date.getMonth() + 1}/${date.getDate()} ${timeString}`;
+        }
+    }
+
+    // 카테고리 칩 선택
+    document.querySelectorAll('.category-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            
+            const radio = this.querySelector('input');
+            radio.checked = true;
+
+            const customInput = document.getElementById('customCategoryInput');
+            if (radio.value === '기타') {
+                customInput.style.display = 'block';
+                customInput.focus();
+            } else {
+                customInput.style.display = 'none';
+            }
+        });
+    });
+
+    // 탭 전환
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+        if (tabName === 'feed') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('tab-feed').classList.add('active');
+            renderFeed();
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('tab-write').classList.add('active');
+        }
+    }
+
+    function filterCategory(categoryName) {
+        currentFilter = categoryName;
+        
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            if (btn.innerText === categoryName) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        renderFeed();
+    }
+
+    // 피드 랜더링
+    function renderFeed() {
+        const feedList = document.getElementById('feed-list');
+        
+        let filteredPosts = posts;
+        if (currentFilter !== "전체") {
+            filteredPosts = posts.filter(p => {
+                if (currentFilter === "기타") {
+                    return p.category === "기타" || !["다툼", "오해/소문", "소외감/짝꿍", "속마음"].includes(p.category);
+                }
+                return p.category === currentFilter;
+            });
+        }
+
+        if (filteredPosts.length === 0) {
+            feedList.innerHTML = `<div class="empty-state">'${currentFilter}' 카테고리에 등록된 고민이 없어요 🍃<br>첫 고민을 남겨보세요!</div>`;
+            return;
+        }
+
+        feedList.innerHTML = filteredPosts.map((post) => {
+            const originalIndex = posts.findIndex(p => p.id === post.id);
+            const isMyPost = myPostIds.includes(post.id);
+            const isPostLiked = myLikedPostIds.includes(post.id);
+            const leafCount = post.leaves || 0;
+
+            const commentsHtml = (post.comments || []).map((c, commentIndex) => {
+                const isMyComment = myCommentIds.includes(c.id);
+                const isCommentLiked = myLikedCommentIds.includes(c.id);
+                const commentLeafCount = c.leaves || 0;
+                const displayInfo = c.studentNum ? `${c.studentNum} ${c.studentName}` : (c.studentInfo || "익명");
+                
+                return `
+                    <div class="comment-card">
+                        <div class="comment-header">
+                            <span class="student-id"><i class="fa-solid fa-user-check"></i> ${escapeHtml(displayInfo)}</span>
+                            <div class="comment-header-right">
+                                <button class="btn-comment-leaf ${isCommentLiked ? 'active' : ''}" onclick="toggleCommentLeaf(${originalIndex}, ${commentIndex})">
+                                    🍃 나뭇잎 ${commentLeafCount}
+                                </button>
+                                ${isMyComment ? `
+                                    <button class="btn-delete" onclick="deleteComment(${originalIndex}, ${commentIndex})" title="내 답글 삭제">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="comment-text">${escapeHtml(c.text)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="post-author-badge">
+                            <div class="avatar-emoji">${post.animal.emoji}</div>
+                            <div class="author-info">
+                                <span class="author-name">익명의 ${post.animal.name}</span>
+                                <span class="post-date">${formatTime(post.timestamp)}</span>
+                            </div>
+                        </div>
+                        <div class="header-right">
+                            <span class="post-tag"># ${escapeHtml(post.category)}</span>
+                            ${isMyPost ? `
+                                <button class="btn-delete" onclick="deletePost(${originalIndex})" title="내 고민 삭제">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="post-title">${escapeHtml(post.title || "고민이 있어요")}</div>
+                    <div class="post-body">${escapeHtml(post.content)}</div>
+
+                    <div class="post-action-bar">
+                        <button class="btn-leaf ${isPostLiked ? 'active' : ''}" onclick="togglePostLeaf(${originalIndex})">
+                            🍃 나뭇잎 선물 ${leafCount}
+                        </button>
+                    </div>
+
+                    <div class="comments-container">
+                        <div class="comments-title">
+                            <i class="fa-regular fa-comment-dots"></i> 조언 답글 ${(post.comments || []).length}개
+                        </div>
+                        
+                        <div class="comment-list">
+                            ${commentsHtml}
+                        </div>
+
+                        <div class="comment-form">
+                            <div class="comment-inputs-row">
+                                <input type="text" id="snum-${originalIndex}" class="input-style input-student-num" placeholder="학번 (예: 10204)">
+                                <input type="text" id="sname-${originalIndex}" class="input-style input-student-name" placeholder="이름 (예: 홍길동)">
+                            </div>
+                            <input type="text" id="text-${originalIndex}" class="input-style input-text" placeholder="따뜻한 조언을 남겨주세요">
+                            <button class="btn-comment" onclick="addComment(${originalIndex})">답글 등록</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // 고민 나뭇잎(좋아요) 토글
+    function togglePostLeaf(index) {
+        const post = posts[index];
+        if (!post.leaves) post.leaves = 0;
+
+        const likedIndex = myLikedPostIds.indexOf(post.id);
+        if (likedIndex > -1) {
+            // 이미 누른 상태 -> 취소
+            myLikedPostIds.splice(likedIndex, 1);
+            post.leaves = Math.max(0, post.leaves - 1);
+        } else {
+            // 안 누른 상태 -> 추가
+            myLikedPostIds.push(post.id);
+            post.leaves += 1;
+        }
+
+        saveData();
+        renderFeed();
+    }
+
+    // 답글 나뭇잎(좋아요) 토글
+    function toggleCommentLeaf(postIndex, commentIndex) {
+        const comment = posts[postIndex].comments[commentIndex];
+        if (!comment.leaves) comment.leaves = 0;
+
+        const likedIndex = myLikedCommentIds.indexOf(comment.id);
+        if (likedIndex > -1) {
+            // 취소
+            myLikedCommentIds.splice(likedIndex, 1);
+            comment.leaves = Math.max(0, comment.leaves - 1);
+        } else {
+            // 추가
+            myLikedCommentIds.push(comment.id);
+            comment.leaves += 1;
+        }
+
+        saveData();
+        renderFeed();
+    }
+
+    // 고민 등록
+    function addPost() {
+        const titleInput = document.getElementById('postTitle');
+        const contentInput = document.getElementById('postContent');
+        
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        const selectedRadio = document.querySelector('input[name="category"]:checked').value;
+        const customCategoryInput = document.getElementById('customCategoryInput');
+
+        let finalCategory = selectedRadio;
+
+        if (selectedRadio === '기타') {
+            const customValue = customCategoryInput.value.trim();
+            if (customValue) {
+                finalCategory = customValue;
+            }
+        }
+
+        if (!title) {
+            alert('고민 제목을 작성해 주세요!');
+            titleInput.focus();
+            return;
+        }
+
+        if (!content) {
+            alert('고민 내용을 작성해 주세요!');
+            contentInput.focus();
+            return;
+        }
+
+        const newPostId = Date.now();
+        const randomAnimal = ANIMAL_CHARACTERS[Math.floor(Math.random() * ANIMAL_CHARACTERS.length)];
+
+        posts.unshift({
+            id: newPostId,
+            category: finalCategory,
+            animal: randomAnimal,
+            title: title,
+            content: content,
+            timestamp: Date.now(),
+            leaves: 0,
+            comments: []
+        });
+
+        myPostIds.push(newPostId);
+
+        saveData();
+        
+        titleInput.value = '';
+        contentInput.value = '';
+        customCategoryInput.value = '';
+        
+        filterCategory('전체');
+        switchTab('feed');
+    }
+
+    // 고민 삭제
+    function deletePost(index) {
+        const post = posts[index];
+        if (!myPostIds.includes(post.id)) {
+            alert("본인이 작성한 글만 삭제할 수 있습니다.");
+            return;
+        }
+
+        if (confirm("작성하신 고민글을 정말 삭제하시겠습니까?")) {
+            myPostIds = myPostIds.filter(id => id !== post.id);
+            posts.splice(index, 1);
+            saveData();
+            renderFeed();
+        }
+    }
+
+    // 답글 등록
+    function addComment(originalIndex) {
+        const numInput = document.getElementById(`snum-${originalIndex}`);
+        const nameInput = document.getElementById(`sname-${originalIndex}`);
+        const textInput = document.getElementById(`text-${originalIndex}`);
+
+        const studentNum = numInput.value.trim();
+        const studentName = nameInput.value.trim();
+        const text = textInput.value.trim();
+
+        if (!studentNum) {
+            alert('학번을 입력해 주세요!');
+            numInput.focus();
+            return;
+        }
+        if (!studentName) {
+            alert('이름을 입력해 주세요!');
+            nameInput.focus();
+            return;
+        }
+        if (!text) {
+            alert('답글 내용을 입력해 주세요!');
+            textInput.focus();
+            return;
+        }
+
+        const newCommentId = Date.now();
+
+        if (!posts[originalIndex].comments) {
+            posts[originalIndex].comments = [];
+        }
+
+        posts[originalIndex].comments.push({
+            id: newCommentId,
+            studentNum: studentNum,
+            studentName: studentName,
+            text: text,
+            leaves: 0
+        });
+
+        myCommentIds.push(newCommentId);
+
+        saveData();
+        renderFeed();
+    }
+
+    // 답글 삭제
+    function deleteComment(postIndex, commentIndex) {
+        const comment = posts[postIndex].comments[commentIndex];
+        if (!myCommentIds.includes(comment.id)) {
+            alert("본인이 작성한 답글만 삭제할 수 있습니다.");
+            return;
+        }
+
+        if (confirm("작성하신 답글을 삭제하시겠습니까?")) {
+            myCommentIds = myCommentIds.filter(id => id !== comment.id);
+            posts[postIndex].comments.splice(commentIndex, 1);
+            saveData();
+            renderFeed();
+        }
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    renderFeed();
+</script>
+
+</body>
+</html>
